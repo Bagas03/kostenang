@@ -1,0 +1,76 @@
+name: render
+
+on:
+  push:
+    branches: [render]
+
+permissions:
+  contents: write
+
+jobs:
+  gambar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        tugas:
+          - foto melati_main
+          - foto hijau_main
+          - foto sri_main
+          - gaya hijau:c sri:c
+          - gaya kunyit:a kunyit:c
+          - gaya langit:a langit:b
+          - gaya polos:a polos:c
+          - gaya bata:a bata:c
+          - gaya ungu:a ungu:b
+          - galeri g2 g3
+          - galeri g4 g5
+          - galeri g6 g7 g8
+          - sisi f r
+          - sisi b l
+          - sisi u d
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Pasang Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6
+          pip install -q bpy==5.3.1 pillow
+      - name: Render gambar
+        run: python render/jalan.py ${{ matrix.tugas }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hasil-${{ strategy.job-index }}
+          path: render/hasil/
+
+  susun:
+    needs: gambar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: situs
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hasil-*
+          merge-multiple: true
+          path: hasil
+      - name: Simpan gambar dan huruf ke main
+        run: |
+          python3 -m venv v && v/bin/pip install -q pillow
+          v/bin/python render/susun.py hasil situs/img
+          npm pack --silent @fontsource/plus-jakarta-sans && tar xzf fontsource-*.tgz
+          mkdir -p situs/font
+          for w in 500 600 700 800; do cp package/files/plus-jakarta-sans-latin-$w-normal.woff2 situs/font/jakarta-$w.woff2; done
+          cd situs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img font
+          git commit -m "Tambah foto kamar dan huruf"
+          git pull --rebase -q && git push
