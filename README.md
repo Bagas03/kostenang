@@ -6,7 +6,7 @@ Bagas Setiyono, L200220220
 
 ## Mencoba prototipe
 
-Buka `index.html` lewat server web, lalu tekan **Langkah berikutnya** untuk demo langkah demi langkah. Layar aplikasinya juga bisa ditekan langsung.
+Buka **[bagas03.github.io/kostenang](https://bagas03.github.io/kostenang/)** di laptop atau HP, lalu tekan **Langkah berikutnya** untuk demo langkah demi langkah. Layar aplikasinya juga bisa ditekan langsung. Setelah dibuka sekali, prototipe tetap bisa dipakai tanpa internet.
 
 - 8 layar utama: Beranda, Cari kos, Detail kos, Survei virtual, Pesan kamar, Bayar Aman, Kode booking, Mode pemilik
 - 3 layar dukungan pengguna: Tur awal, Saat bayar gagal, Pusat bantuan
